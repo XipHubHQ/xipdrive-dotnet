@@ -1,0 +1,24 @@
+  <!-- The repository's own settings, which the generator appends after its own, so that each wins
+       over the generator's. -->
+  <PropertyGroup>
+    <!-- The assembly's attributes, its version among them, written from the package's own. -->
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Title>XipDrive SDK</Title>
+    <Product>XipDrive SDK</Product>
+    <PackageProjectUrl>https://github.com/XipHubHQ/xipdrive-dotnet</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- The generator says "Minor update" of every release, so the package carries no notes. -->
+    <PackageReleaseNotes></PackageReleaseNotes>
+    <!-- The XML documentation, written where the .NET SDK writes it on every system, in place of
+         the generator's Windows path. -->
+    <DocumentationFile></DocumentationFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- System.Web is the .NET Framework's own, which nothing here uses, and only an answer of two
+         shapes, which no call has, takes JsonSubTypes. -->
+    <Reference Remove="System.Web" />
+    <PackageReference Remove="JsonSubTypes" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="XipHub.XipDrive.Sdk.Tests" />
+  </ItemGroup>

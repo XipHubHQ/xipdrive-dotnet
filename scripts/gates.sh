@@ -1,0 +1,36 @@
+#!/bin/sh
+# The repository's gate, run before every push and by CI on each pull request: the SDK as
+# openapi.json generates it, failing on any drift, then built with its specs and quickstart, and
+# packed. scripts/test.sh runs the specs. The restore is in locked mode: a package a project's lock
+# doesn't name, or one whose content isn't the one the lock holds, stops the gate. It takes
+# openapi-generator, jq and the .NET 10 SDK from the PATH.
+set -eu
+cd "$(dirname "$0")/.."
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 MSBUILDDISABLENODEREUSE=1
+export DOTNET_CLI_USE_MSBUILD_SERVER=0 UseSharedCompilation=false
+# The scan for keys before each push, .githooks/pre-push, is turned on in each clone that runs the gate.
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git config core.hooksPath .githooks || true; fi
+
+sh scripts/generate.sh
+
+# What the generator writes, by the list it wrote now and the one the commit holds: a generated file
+# that differs from the commit, is new to it or is gone from it fails the gate.
+generated=$({
+  cat .openapi-generator/FILES
+  git show HEAD:./.openapi-generator/FILES 2>/dev/null || true
+} | grep -E '^src/' | sort -u)
+# $generated is split into its paths on purpose, one pathspec each, none of which holds a space.
+# shellcheck disable=SC2086
+changed=$(git status --porcelain --untracked-files=all -- \
+  src/XipHub.XipDrive.Sdk/ApiVersion.cs .openapi-generator $generated)
+if [ -n "$changed" ]; then
+  echo "The SDK differs from what openapi.json generates: run scripts/generate.sh and commit it." >&2
+  echo "$changed" >&2
+  exit 1
+fi
+
+dotnet restore XipHub.XipDrive.Sdk.slnx --locked-mode
+dotnet build XipHub.XipDrive.Sdk.slnx --configuration Release --no-restore
+dotnet pack src/XipHub.XipDrive.Sdk/XipHub.XipDrive.Sdk.csproj --configuration Release --no-build \
+  --output artifacts
+echo "Gates: GREEN"

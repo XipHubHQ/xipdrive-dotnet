@@ -1,0 +1,16 @@
+<Project>
+  <!-- What every project of the repository takes: MSBuild reads this file for each before the
+       project's own settings. -->
+  <PropertyGroup>
+    <!-- Every package a project takes, and every package those take, is locked in the project's
+         packages.lock.json. A restore in locked mode fails where a project's packages aren't its
+         lock's. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Where a restore reaches the network, NuGet's audit fails it on any package with an
+         advisory, of any severity, and on advisories it can't read (NU1900). scripts/gates.sh and
+         scripts/test.sh restore with it on. -->
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904</WarningsAsErrors>
+  </PropertyGroup>
+</Project>

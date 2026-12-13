@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo><!-- setting GenerateAssemblyInfo to false causes this bug https://github.com/dotnet/project-system/issues/3934 -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>XipHub.XipDrive.Sdk</AssemblyName>
+    <PackageId>XipHub.XipDrive.Sdk</PackageId>
+    <OutputType>Library</OutputType>
+    <Authors>XipDrive</Authors>
+    <Company>XipHub</Company>
+    <AssemblyTitle>XipDrive SDK</AssemblyTitle>
+    <Description>XipDrive's API for .NET.</Description>
+    <Copyright>Copyright (c) 2026 XipHub Inc.</Copyright>
+    <RootNamespace>XipHub.XipDrive.Sdk</RootNamespace>
+    <Version>0.1.0</Version>
+    <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\XipHub.XipDrive.Sdk.xml</DocumentationFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/XipHubHQ/xipdrive-dotnet.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReleaseNotes>Minor update</PackageReleaseNotes>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JsonSubTypes" Version="2.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Polly" Version="8.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="System.Web" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Web" />
+  </ItemGroup>
+  <!-- The repository's own settings, which the generator appends after its own, so that each wins
+       over the generator's. -->
+  <PropertyGroup>
+    <!-- The assembly's attributes, its version among them, written from the package's own. -->
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Title>XipDrive SDK</Title>
+    <Product>XipDrive SDK</Product>
+    <PackageProjectUrl>https://github.com/XipHubHQ/xipdrive-dotnet</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- The generator says "Minor update" of every release, so the package carries no notes. -->
+    <PackageReleaseNotes></PackageReleaseNotes>
+    <!-- The XML documentation, written where the .NET SDK writes it on every system, in place of
+         the generator's Windows path. -->
+    <DocumentationFile></DocumentationFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- System.Web is the .NET Framework's own, which nothing here uses, and only an answer of two
+         shapes, which no call has, takes JsonSubTypes. -->
+    <Reference Remove="System.Web" />
+    <PackageReference Remove="JsonSubTypes" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="XipHub.XipDrive.Sdk.Tests" />
+  </ItemGroup>
+</Project>

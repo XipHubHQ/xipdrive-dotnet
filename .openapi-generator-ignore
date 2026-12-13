@@ -1,0 +1,10 @@
+# What openapi-generator would write that the repository keeps as its own or doesn't keep.
+README.md
+.gitignore
+*.sln
+*.slnx
+appveyor.yml
+git_push.sh
+api/openapi.yaml
+docs/**
+src/XipHub.XipDrive.Sdk.Test/**

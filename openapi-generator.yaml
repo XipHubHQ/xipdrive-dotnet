@@ -1,0 +1,48 @@
+# openapi-generator 7.17.0's settings for the SDK, which scripts/generate.sh passes it with the
+# document scripts/sdk-document.jq writes. The client is the generator's httpclient library: .NET's
+# own HttpClient, with Newtonsoft.Json reading and writing JSON, for .NET Standard 2.0, which .NET
+# Core 2.0 and later and .NET Framework 4.6.1 and later implement.
+library: httpclient
+# The package and its namespace, named here alone.
+packageName: XipHub.XipDrive.Sdk
+packageVersion: 0.1.0
+targetFramework: netstandard2.0
+netCoreProjectFile: true
+# The project writes the assembly's attributes from the package's own
+# (templates/netcore_project.additions.mustache).
+optionalAssemblyInfo: false
+hideGenerationTimestamp: true
+# The API refuses what it doesn't take, so the SDK sends a request as it's given.
+validatable: false
+# An answer that gains a member is still read.
+disallowAdditionalPropertiesIfNotPresent: false
+# Each time is an instant, with its offset.
+useDateTimeOffset: true
+# A header is found by its name in any case.
+caseInsensitiveResponseHeaders: true
+# What nuget.org shows of the package.
+packageTitle: XipDrive SDK
+packageDescription: XipDrive's API for .NET.
+packageAuthors: XipDrive
+packageCompany: XipHub
+packageCopyright: Copyright (c) 2026 XipHub Inc.
+licenseId: MIT
+gitHost: github.com
+gitUserId: XipHubHQ
+gitRepoId: xipdrive-dotnet
+templateDir: templates
+globalProperties:
+  apiTests: 'false'
+  modelTests: 'false'
+  apiDocs: 'false'
+  modelDocs: 'false'
+# Each shape written inside another keeps a type of its own, named for where it is.
+inlineSchemaOptions:
+  SKIP_SCHEMA_REUSE: 'true'
+# The API's refusal is ApiError, as in XipDrive's other SDKs.
+modelNameMappings:
+  Error: ApiError
+  Import: Import
+inlineSchemaNameMappings:
+  Error_error: ApiErrorObject
+  Error_error_details_inner: ApiErrorDetail

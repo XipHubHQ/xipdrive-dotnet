@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Run it from a clone of this repository by dotnet run. The specs walk Quickstart.cs, which
+       their project compiles too, against their stand-in. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>XipHub.XipDrive.Examples</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/XipHub.XipDrive.Sdk/XipHub.XipDrive.Sdk.csproj" />
+  </ItemGroup>
+
+</Project>

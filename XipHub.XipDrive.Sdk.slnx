@@ -1,0 +1,6 @@
+<Solution>
+  <!-- The SDK, as scripts/generate.sh writes it, its specs and the quickstart. -->
+  <Project Path="src/XipHub.XipDrive.Sdk/XipHub.XipDrive.Sdk.csproj" />
+  <Project Path="test/XipHub.XipDrive.Sdk.Tests/XipHub.XipDrive.Sdk.Tests.csproj" />
+  <Project Path="examples/Quickstart/Quickstart.csproj" />
+</Solution>
