@@ -17,7 +17,7 @@ public class ClientSpecs
 {
     private const string Id = "01JCB5K2M3N4P5Q6R7S8T9V0W1";
 
-    private const string Refusal =
+    internal const string Refusal =
         "{\"error\":{\"code\":\"authentication_failed\",\"details\":[],\"request_id\":\"" + Id
         + "\",\"doc_url\":\"https://developer.xipdrive.com/docs/api/\"}}";
 

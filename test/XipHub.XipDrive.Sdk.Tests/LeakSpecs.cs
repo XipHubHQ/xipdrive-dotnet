@@ -55,7 +55,8 @@ public class LeakSpecs
     [InlineData(401)]
     public async Task NoRequestOrResponseLeftBehindCarriesTheKey(int status)
     {
-        var standIn = new StandIn(status, status == 200 ? Item : "{}");
+        // A refusal is the error that holds the most of its answer: its headers and its body.
+        var standIn = new StandIn(status, status == 200 ? Item : ClientSpecs.Refusal);
         ApiResponse<Item> response = null;
 
         var thrown = await Record.ExceptionAsync(
@@ -63,9 +64,11 @@ public class LeakSpecs
 
         Assert.Equal(new[] { "Bearer " + Key }, standIn.Requests[0].Values("Authorization"));
         Assert.Null(standIn.Requests[0].Request.Headers.Authorization);
+        var refused = thrown as ApiException;
         var handedBack = response == null
-            ? ((ApiException)thrown).Headers.ToString()
+            ? string.Join("\n", refused.Headers.SelectMany(header => header.Value)) + refused.ErrorContent
             : string.Join("\n", response.Headers.SelectMany(header => header.Value)) + response.RawContent;
+        Assert.NotEmpty(handedBack);
         Assert.DoesNotContain(Key, handedBack);
     }
 
