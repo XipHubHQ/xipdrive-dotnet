@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -152,6 +153,8 @@ public class ClientSpecs
     [InlineData(303)]
     [InlineData(307)]
     [InlineData(308)]
+    [InlineData(403)]
+    [InlineData(500)]
     public async Task ADownloadsAnswerThatNamesNoAddressIsAnErrorThatQuotesNothing(int status)
     {
         var standIn = new StandIn(status, status == 204 ? "" : "https://storage.example.com/a?signature=example");
@@ -162,6 +165,7 @@ public class ClientSpecs
         Assert.Equal("The answer could not be read.", thrown.Message);
         Assert.Equal(status, thrown.ErrorCode);
         Assert.Null(thrown.ErrorContent);
+        Assert.Null(thrown.Headers);
         Assert.Null(thrown.InnerException);
     }
 
@@ -206,21 +210,55 @@ public class ClientSpecs
 
         Assert.Equal(401, thrown.ErrorCode);
         Assert.Equal("authentication_failed", thrown.Refusal().Code);
-        Assert.DoesNotContain(StandIn.Key, thrown.Message);
+        Assert.Equal("Error calling GetItem: 401", thrown.Message);
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("<html></html>")]
-    [InlineData("{}")]
-    [InlineData("null")]
-    [InlineData("[]")]
-    public async Task AnErrorThatIsNoRefusalReadsAsNone(string body)
+    [Fact]
+    public async Task AnAnswerThatIsNoRefusalLeavesNothingButItsStatus()
     {
-        var standIn = new StandIn(502, body);
+        var bodies = new[]
+        {
+            "",
+            "null",
+            "[]",
+            "{}",
+            "<html>signature=example</html>",
+            "{\"message\":\"signature=example\"}",
+            "{\"error\":{\"code\":\"signature=example\"}}",
+            Refusal.Replace("\"details\":[]", "\"details\":[{}]"),
+            Refusal + " signature=example",
+        };
+        foreach (var status in new[] { 301, 307, 400, 401, 404, 429, 500, 502, 503 })
+        {
+            foreach (var body in bodies)
+            {
+                var standIn = new StandIn(
+                    new Answer(status, body, Location: "https://storage.example.com/a?signature=example"));
 
-        var thrown = await Assert.ThrowsAsync<ApiException>(() => standIn.Client().GetItemAsync(Id, Cancel));
+                var thrown = await Assert.ThrowsAsync<ApiException>(
+                    () => standIn.Client().GetItemAsync(Id, Cancel));
 
-        Assert.Null(thrown.Refusal());
+                Assert.Equal("The answer could not be read.", thrown.Message);
+                Assert.Equal(status, thrown.ErrorCode);
+                Assert.Null(thrown.ErrorContent);
+                Assert.Null(thrown.Headers);
+                Assert.Null(thrown.InnerException);
+                Assert.Null(thrown.Refusal());
+            }
+        }
+    }
+
+    [Fact]
+    public void TheGeneratedErrorFactoryKeepsNoOtherAnswerEither()
+    {
+        var answer = new ApiResponse<object>(
+            HttpStatusCode.BadGateway, new Multimap<string, string>(), null, "<html>signature=example</html>");
+
+        var thrown = Assert.IsType<ApiException>(ClientSettings.DefaultExceptionFactory("GetItem", answer));
+
+        Assert.Equal("The answer could not be read.", thrown.Message);
+        Assert.Equal(502, thrown.ErrorCode);
+        Assert.Null(thrown.ErrorContent);
+        Assert.Null(thrown.Headers);
     }
 }

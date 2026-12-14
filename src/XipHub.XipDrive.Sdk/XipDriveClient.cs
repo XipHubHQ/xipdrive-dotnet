@@ -21,8 +21,6 @@ namespace XipHub.XipDrive.Sdk
     /// </example>
     public sealed class XipDriveClient : XipDriveApi, IDisposable
     {
-        private const string Unread = "The answer could not be read.";
-
         private readonly HttpClient sending;
 
         /// <summary>Makes a client from your API key.</summary>
@@ -77,9 +75,9 @@ namespace XipHub.XipDrive.Sdk
 
         // The generator's own throws only from 400, so a redirect, which nothing follows, would
         // answer with nothing at all. A download's 302 is its answer, whose address the client reads:
-        // no other answer of a download's below 400 is one, and its body, which may hold an address,
-        // is in no error. The audit trail's answer is one JSON object a line, so that another page's,
-        // answered as a success, isn't handed back as the trail.
+        // no other answer of a download's below 400 is one. The audit trail's answer is one JSON
+        // object a line, so that another page's, answered as a success, isn't handed back as the
+        // trail.
         private static Exception Unsuccessful(string method, IApiResponse response)
         {
             var status = (int)response.StatusCode;
@@ -88,19 +86,13 @@ namespace XipHub.XipDrive.Sdk
             {
                 return status == 302 && response.Content is string
                     ? null
-                    : new ApiException(status, Unread);
+                    : new ApiException(status, Refusals.Unread);
             }
             if (method == "ListAuditEvents" && success && !Lines(response.RawContent))
             {
-                return new ApiException(status, Unread);
+                return new ApiException(status, Refusals.Unread);
             }
-            return success
-                ? null
-                : new ApiException(
-                    status,
-                    "Error calling " + method + ": " + response.RawContent,
-                    response.RawContent,
-                    response.Headers);
+            return success ? null : Refusals.Thrown(method, response);
         }
 
         // Whether each line of an answer that isn't blank is a JSON object.

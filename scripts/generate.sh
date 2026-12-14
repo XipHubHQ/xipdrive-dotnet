@@ -169,6 +169,15 @@ replace "$sources/Model/SetType.cs" \
 '        public SetType(string docTypeId, List<SetTypeValuesInner> values = default, bool confirmEndsNow = default)' \
   "keep doc_type_id an argument a caller gives"
 
+# An error keeps a refusal of the API's and nothing of any other answer: the generator's own factory
+# throws what Refusals gives, where it quoted the whole answer.
+replace "$sources/Client/Configuration.cs" \
+'                return new ApiException(status,
+                    string.Format("Error calling {0}: {1}", methodName, response.RawContent),
+                    response.RawContent, response.Headers);' \
+'                return Refusals.Thrown(methodName, response);' \
+  "keep a refusal and nothing of any other answer"
+
 # A part's upload address is its own credential: printing a part writes it as *, and JSON keeps it
 # whole.
 for part in UploadPartsInner UploadPartUrlsPartsInner; do
