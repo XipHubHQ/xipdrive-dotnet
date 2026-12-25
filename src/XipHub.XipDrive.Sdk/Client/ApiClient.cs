@@ -350,16 +350,28 @@ namespace XipHub.XipDrive.Sdk.Client
 
             HttpRequestMessage request = new HttpRequestMessage(method, builder.GetFullUri());
 
+            // .NET writes a header value as it stands, so a line break in one would start a second
+            // request, your API key with it: a value that is not printable ASCII (0x20 to 0x7E) is
+            // refused before anything is sent, and never quoted.
+            string Carried(string name, string value)
+            {
+                if (value != null && value.Any(character => character < 0x20 || character > 0x7E))
+                {
+                    throw new ArgumentException($"xipdrive: the {name} header holds a line break or a non-ASCII character");
+                }
+                return value;
+            }
+
             if (configuration.UserAgent != null)
             {
-                request.Headers.TryAddWithoutValidation("User-Agent", configuration.UserAgent);
+                request.Headers.TryAddWithoutValidation("User-Agent", Carried("User-Agent", configuration.UserAgent));
             }
 
             if (configuration.DefaultHeaders != null)
             {
                 foreach (var headerParam in configuration.DefaultHeaders)
                 {
-                    request.Headers.Add(headerParam.Key, headerParam.Value);
+                    request.Headers.Add(headerParam.Key, Carried(headerParam.Key, headerParam.Value));
                 }
             }
 
@@ -369,7 +381,7 @@ namespace XipHub.XipDrive.Sdk.Client
                 {
                     foreach (var value in headerParam.Value)
                     {
-                        request.Headers.TryAddWithoutValidation(headerParam.Key, value);
+                        request.Headers.TryAddWithoutValidation(headerParam.Key, Carried(headerParam.Key, value));
                     }
                 }
             }

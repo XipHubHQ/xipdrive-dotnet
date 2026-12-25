@@ -128,6 +128,70 @@ replace "$sources/Client/ApiClient.cs" \
             DateParseHandling = DateParseHandling.None,' \
   "leave an untyped time as the string it came as"
 
+# .NET writes a header's value as it stands, so a line break in one would start a second request,
+# the API key with it: a value that isn't printable ASCII is refused before anything is sent.
+replace "$sources/Client/ApiClient.cs" \
+'            if (configuration.UserAgent != null)
+            {
+                request.Headers.TryAddWithoutValidation("User-Agent", configuration.UserAgent);
+            }
+
+            if (configuration.DefaultHeaders != null)
+            {
+                foreach (var headerParam in configuration.DefaultHeaders)
+                {
+                    request.Headers.Add(headerParam.Key, headerParam.Value);
+                }
+            }
+
+            if (options.HeaderParameters != null)
+            {
+                foreach (var headerParam in options.HeaderParameters)
+                {
+                    foreach (var value in headerParam.Value)
+                    {
+                        // Todo make content headers actually content headers
+                        request.Headers.TryAddWithoutValidation(headerParam.Key, value);
+                    }
+                }
+            }' \
+'            // .NET writes a header value as it stands, so a line break in one would start a second
+            // request, your API key with it: a value that is not printable ASCII (0x20 to 0x7E) is
+            // refused before anything is sent, and never quoted.
+            string Carried(string name, string value)
+            {
+                if (value != null && value.Any(character => character < 0x20 || character > 0x7E))
+                {
+                    throw new ArgumentException($"xipdrive: the {name} header holds a line break or a non-ASCII character");
+                }
+                return value;
+            }
+
+            if (configuration.UserAgent != null)
+            {
+                request.Headers.TryAddWithoutValidation("User-Agent", Carried("User-Agent", configuration.UserAgent));
+            }
+
+            if (configuration.DefaultHeaders != null)
+            {
+                foreach (var headerParam in configuration.DefaultHeaders)
+                {
+                    request.Headers.Add(headerParam.Key, Carried(headerParam.Key, headerParam.Value));
+                }
+            }
+
+            if (options.HeaderParameters != null)
+            {
+                foreach (var headerParam in options.HeaderParameters)
+                {
+                    foreach (var value in headerParam.Value)
+                    {
+                        request.Headers.TryAddWithoutValidation(headerParam.Key, Carried(headerParam.Key, value));
+                    }
+                }
+            }' \
+  "refuse a header value a request can't carry"
+
 # A file upload is completed with a doc_type_id of null to make the file of no type, and without one
 # to take its folder's: the member is sent only once it's set.
 upload=$sources/Model/CompleteFileUpload.cs
