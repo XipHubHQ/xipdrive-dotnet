@@ -150,6 +150,7 @@ replace "$sources/Client/ApiClient.cs" \
                 {
                     foreach (var value in headerParam.Value)
                     {
+                        // Todo make content headers actually content headers
                         request.Headers.TryAddWithoutValidation(headerParam.Key, value);
                     }
                 }
