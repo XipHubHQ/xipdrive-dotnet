@@ -68,6 +68,22 @@ public class ClientSpecs
         Assert.Equal(new[] { "Bearer " + StandIn.Key }, sent.Values("Authorization"));
     }
 
+    [Theory]
+    [InlineData("qz9k\r\nmore")]
+    [InlineData("qz9k\n")]
+    [InlineData("qz9k\u00e4")]
+    public async Task RefusesAHeaderValueARequestCannotCarryWithNothingSent(string key)
+    {
+        var standIn = new StandIn(200, Item);
+
+        var refused = await Assert.ThrowsAsync<ArgumentException>(
+            () => standIn.Client().CreateUploadAsync(key, new XipHub.XipDrive.Sdk.Model.CreateUpload(1, "text/plain"), Cancel));
+
+        Assert.Contains("Idempotency-Key", refused.Message);
+        Assert.DoesNotContain("qz9k", refused.Message);
+        Assert.Empty(standIn.Requests);
+    }
+
     [Fact]
     public async Task EachRequestCarriesTheKeyTheVersionAndTheSdksName()
     {
